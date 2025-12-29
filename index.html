@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHINH PHỤC HYDROCARBON KHÔNG NO</title>
+    <style>
+        /* THIẾT LẬP SIZE CHỮ 25 VÀ CÁC THÀNH PHẦN LỚN */
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background-color: #f0f8ff; 
+            display: flex; 
+            justify-content: center; 
+            padding: 20px; 
+            font-size: 25px; /* Size chữ cơ sở theo yêu cầu */
+        }
+        #game-container { 
+            background: white; 
+            padding: 50px; 
+            border-radius: 25px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25); 
+            width: 100%; 
+            max-width: 900px; /* Mở rộng khung tối đa để chứa chữ lớn */
+        }
+        h2 { 
+            color: #2c3e50; 
+            text-align: center; 
+            border-bottom: 4px solid #3498db; 
+            padding-bottom: 20px; 
+            font-size: 40px; /* Tiêu đề cực đại */
+        }
+        .question { 
+            font-size: 32px; /* Câu hỏi nổi bật */
+            font-weight: bold; 
+            margin-bottom: 40px; 
+            color: #34495e; 
+            line-height: 1.5;
+        }
+        .options { display: grid; gap: 20px; }
+        button { 
+            padding: 22px; 
+            border: 3px solid #3498db; 
+            border-radius: 15px; 
+            background: white; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-size: 28px; /* Chữ trong nút bấm */
+            font-weight: bold;
+        }
+        button:hover:not(:disabled) { background: #3498db; color: white; }
+        button:disabled { border-color: #bdc3c7; color: #bdc3c7; cursor: not-allowed; }
+        
+        input[type="text"] { 
+            padding: 22px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            border: 4px solid #bdc3c7; 
+            border-radius: 15px; 
+            margin-bottom: 20px; 
+            font-size: 28px; 
+        }
+        
+        #feedback { 
+            margin-top: 30px; 
+            padding: 25px; 
+            border-radius: 15px; 
+            display: none; 
+            text-align: left; 
+            line-height: 1.6; 
+            font-size: 26px; /* Chữ giải thích */
+        }
+        .correct-box { background-color: #d4edda; color: #155724; border: 3px solid #c3e6cb; }
+        .wrong-box { background-color: #f8d7da; color: #721c24; border: 3px solid #f5c6cb; }
+        .explanation-title { font-weight: bold; text-decoration: underline; margin-bottom: 10px; display: block; font-size: 28px; }
+        
+        #next-btn { 
+            margin-top: 30px; 
+            width: 100%; 
+            background: #27ae60; 
+            color: white; 
+            border: none; 
+            display: none; 
+            cursor: pointer; 
+            padding: 25px; 
+            border-radius: 15px; 
+            font-weight: bold; 
+            font-size: 30px; 
+        }
+        #result-area { text-align: center; display: none; }
+        #score-text { font-size: 50px; color: #2ecc71; margin: 30px 0; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h2>🧪 THÁM TỬ HÓA HỌC 11</h2>
+    <div id="quiz-area">
+        <div id="question-text" class="question"></div>
+        <div id="options-area" class="options"></div>
+        <div id="input-area" style="display:none; text-align: center;">
+            <input type="text" id="short-answer" placeholder="Nhập đáp án của em...">
+            <button onclick="checkShortAnswer()" style="width: 100%; margin-top: 20px; background: #3498db; color: white;">XÁC NHẬN ĐÁP ÁN</button>
+        </div>
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="nextQuestion()">CÂU TIẾP THEO ⮕</button>
+    </div>
+
+    <div id="result-area">
+        <h3 style="font-size: 36px;">EM ĐÃ HOÀN THÀNH XUẤT SẮC!</h3>
+        <p id="score-text"></p>
+        <button onclick="location.reload()" style="background: #34495e; color: white; width: 100%; font-size: 30px;">THỬ THÁCH LẠI</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { 
+            q: "Công thức chung của dãy đồng đẳng Alkyne là:", 
+            type: "mc", options: ["CnH2n+2 (n≥1)", "CnH2n (n≥2)", "CnH2n-2 (n≥2)", "CnH2n-2 (n≥3)"], a: 2,
+            exp: "Alkyne là hydrocarbon không no, mạch hở, có 1 liên kết ba C≡C. Công thức tổng quát: CnH2n-2 (n ≥ 2). (Xem lại mục I.1)."
+        },
+        { 
+            q: "Ở điều kiện thường, hydrocarbon không no từ C2 đến C4 tồn tại ở trạng thái:", 
+            type: "mc", options: ["Khí", "Lỏng", "Rắn", "Dẻo"], a: 0,
+            exp: "Phần lớn các alkene và alkyne từ C2 đến C4 ở trạng thái khí. (Xem lại mục II. Tính chất vật lý)."
+        },
+        { 
+            q: "Phản ứng hóa học đặc trưng của alkene và alkyne là:", 
+            type: "mc", options: ["Thế", "Cộng", "Tách", "Reforming"], a: 1,
+            exp: "Do có liên kết π kém bền, alkene và alkyne tham gia phản ứng cộng là chủ yếu. (Xem lại mục III)."
+        },
+        { 
+            q: "Để nhận biết alk-1-yne (alkyne có liên kết 3 đầu mạch), ta dùng:", 
+            type: "mc", options: ["Dung dịch NaOH", "Nước vôi trong", "Dung dịch AgNO3/NH3", "Dung dịch HCl"], a: 2,
+            exp: "Chỉ các alk-1-yne mới có phản ứng tạo kết tủa vàng với AgNO3/NH3. (Xem lại mục III.2.d)."
+        },
+        { 
+            q: "Sản phẩm thu được khi cho Propene (CH2=CH-CH3) + Br2 là:", 
+            type: "mc", options: ["CH3-CH2-CH3", "CH2Br-CH2-CH2Br", "CH2Br-CHBr-CH3", "CH3-CHBr-CH3"], a: 2,
+            exp: "Br2 cộng vào 2 Carbon ở liên kết đôi. Sản phẩm là 1,2-dibromopropane. (Xem lại mục III.1.a)."
+        },
+        { 
+            q: "Hydrocarbon không no tan tốt trong nước. ĐÚNG hay SAI?", 
+            type: "mc", options: ["ĐÚNG", "SAI"], a: 1,
+            exp: "Chúng không tan hoặc rất ít tan trong nước, nhưng tan tốt trong dung môi hữu cơ. (Xem lại mục II)."
+        },
+        { 
+            q: "Cả alkene và alkyne đều làm mất màu dung dịch KMnO4. ĐÚNG hay SAI?", 
+            type: "mc", options: ["ĐÚNG", "SAI"], a: 0,
+            exp: "Đúng! Cả hai đều làm mất màu dung dịch thuốc tím KMnO4. (Xem lại mục III.1.c và III.2.c)."
+        },
+        { 
+            q: "Quy tắc Markovnikov: H ưu tiên cộng vào C có NHIỀU Hydrogen hơn. ĐÚNG hay SAI?", 
+            type: "mc", options: ["ĐÚNG", "SAI"], a: 0,
+            exp: "Chính xác! Mẹo nhớ 'Giàu càng giàu thêm'. Đây là cách xác định sản phẩm chính. (Xem lại mục III.1.a)."
+        },
+        { 
+            q: "Theo danh pháp thay thế, CH ≡ CH có tên gọi là gì?", 
+            type: "sa", a: "ethyne",
+            exp: "Hợp chất 2 Carbon có liên kết ba tên là Ethyne (tên thường là Acetylene). (Xem lại mục I.3.b)."
+        },
+        { 
+            q: "Ethene cộng nước (H2O) có xúc tác acid tạo ra sản phẩm hữu cơ nào?", 
+            type: "sa", a: "ethanol",
+            exp: "Phản ứng hydrate hóa Ethene tạo ra Ethanol (C2H5OH). (Xem lại mục IV. Điều chế)."
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = quizData[currentQ];
+        document.getElementById("question-text").innerText = `Câu ${currentQ + 1}: ${q.q}`;
+        document.getElementById("feedback").style.display = "none";
+        document.getElementById("next-btn").style.display = "none";
+        
+        if (q.type === "mc") {
+            document.getElementById("options-area").style.display = "grid";
+            document.getElementById("input-area").style.display = "none";
+            document.getElementById("options-area").innerHTML = q.options.map((opt, i) => 
+                `<button class="opt-btn" onclick="checkMC(${i})">${opt}</button>`).join("");
+        } else {
+            document.getElementById("options-area").style.display = "none";
+            document.getElementById("input-area").style.display = "block";
+            document.getElementById("short-answer").value = "";
+            document.getElementById("short-answer").disabled = false;
+        }
+    }
+
+    function checkMC(idx) {
+        const isCorrect = (idx === quizData[currentQ].a);
+        if (isCorrect) score++;
+        showFeedback(isCorrect);
+    }
+
+    function checkShortAnswer() {
+        const val = document.getElementById("short-answer").value.trim().toLowerCase();
+        if (val === "") return;
+        const isCorrect = (val === quizData[currentQ].a);
+        if (isCorrect) score++;
+        document.getElementById("short-answer").disabled = true;
+        showFeedback(isCorrect);
+    }
+
+    function showFeedback(isCorrect) {
+        const fb = document.getElementById("feedback");
+        const q = quizData[currentQ];
+        fb.style.display = "block";
+        fb.className = isCorrect ? "correct-box" : "wrong-box";
+        
+        fb.innerHTML = `
+            <span style="font-size: 32px;">${isCorrect ? "✅ CHÍNH XÁC!" : "❌ SAI RỒI!"}</span><br>
+            <span class="explanation-title">Hướng dẫn tự học:</span>
+            <span>${q.exp}</span>
+        `;
+        
+        document.getElementById("next-btn").style.display = "block";
+        const buttons = document.querySelectorAll(".opt-btn");
+        buttons.forEach(b => b.disabled = true);
+    }
+
+    function nextQuestion() {
+        currentQ++;
+        if (currentQ < quizData.length) { loadQuestion(); }
+        else { showResult(); }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-area").style.display = "none";
+        document.getElementById("result-area").style.display = "block";
+        document.getElementById("score-text").innerText = `ĐIỂM CỦA EM: ${score}/${quizData.length}`;
+    }
+
+    loadQuestion();
+</script>
+</body>
+</html>
